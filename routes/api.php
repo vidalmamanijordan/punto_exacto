@@ -27,7 +27,11 @@ Route::name('api.')->group(function () {
     Route::apiResource('roles', RoleController::class);
     Route::apiResource('users', UserController::class);
     Route::apiResource('ratings', RatingController::class);
+    Route::delete('favorites/by-place/{placeId}', [FavoriteController::class, 'destroyByPlace'])
+        ->name('favorites.destroy-by-place');
     Route::apiResource('favorites', FavoriteController::class);
+    Route::delete('search-histories/clear', [SearchHistoryController::class, 'clear'])
+        ->name('search-histories.clear');
     Route::apiResource('search-histories', SearchHistoryController::class);
     Route::apiResource('knowledge-base', KnowledgeBaseController::class);
     Route::get('knowledge-base-active', [KnowledgeBaseController::class, 'active'])

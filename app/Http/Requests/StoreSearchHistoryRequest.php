@@ -15,11 +15,17 @@ class StoreSearchHistoryRequest extends FormRequest
     {
         return [
             'user_id' => [
-                'required',
+                'nullable',
                 'exists:users,id',
             ],
+            'device_id' => [
+                'nullable',
+                'string',
+                'max:255',
+                'required_without:user_id',
+            ],
             'place_id' => [
-                'required',
+                'nullable',
                 'exists:places,id',
             ],
             'search_text' => [
@@ -33,8 +39,8 @@ class StoreSearchHistoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.required' => 'Debe seleccionar un usuario.',
             'user_id.exists' => 'El usuario seleccionado no existe.',
+            'device_id.required_without' => 'Se requiere un usuario o un identificador de dispositivo.',
 
             'place_id.required' => 'Debe seleccionar un lugar.',
             'place_id.exists' => 'El lugar seleccionado no existe.',

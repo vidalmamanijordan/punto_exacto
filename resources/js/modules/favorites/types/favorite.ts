@@ -3,7 +3,8 @@ import type { Place } from './place';
 
 export interface Favorite {
     id: number;
-    user: User;
+    user: User | null;
+    device_id: string | null;
     place: Place;
     created_at: string;
     updated_at: string;

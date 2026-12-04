@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateFavoriteRequest;
 use App\Http\Resources\FavoriteResource;
 use App\Models\Favorite;
 use App\Services\FavoriteService;
+use Illuminate\Http\Request;
 
 class FavoriteController extends Controller
 {
@@ -15,10 +16,10 @@ class FavoriteController extends Controller
         protected FavoriteService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
         return FavoriteResource::collection(
-            $this->service->getAll()
+            $this->service->getAll(deviceId: $request->string('device_id')->toString() ?: null)
         );
     }
 
@@ -36,7 +37,8 @@ class FavoriteController extends Controller
         return new FavoriteResource(
             $favorite->load([
                 'user',
-                'place',
+                'place.campus',
+                'place.category',
             ])
         );
     }
@@ -57,6 +59,24 @@ class FavoriteController extends Controller
 
         return response()->json([
             'message' => 'Favorito eliminado correctamente.',
+        ]);
+    }
+
+    public function destroyByPlace(Request $request, int $placeId)
+    {
+        $request->validate([
+            'device_id' => ['required', 'string'],
+        ]);
+
+        $deleted = $this->service->deleteByDeviceAndPlace(
+            $request->string('device_id')->toString(),
+            $placeId
+        );
+
+        return response()->json([
+            'message' => $deleted
+                ? 'Favorito eliminado correctamente.'
+                : 'No se encontró ese favorito para este dispositivo.',
         ]);
     }
 }

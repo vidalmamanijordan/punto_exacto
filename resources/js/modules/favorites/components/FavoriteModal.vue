@@ -67,7 +67,7 @@ watch(
     () => props.favorite,
     (favorite) => {
         if (favorite) {
-            form.user_id = favorite.user.id;
+            form.user_id = favorite.user?.id ?? null;
             form.place_id = favorite.place.id;
         } else {
             resetForm();

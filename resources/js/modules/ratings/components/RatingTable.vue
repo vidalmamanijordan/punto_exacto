@@ -140,7 +140,7 @@ function formatDate(date: string) {
 
                     <td class="px-6 py-4">
 
-                        <div class="flex items-center gap-3">
+                        <div v-if="rating.user" class="flex items-center gap-3">
 
                             <div
                                 class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-500">
@@ -161,6 +161,8 @@ function formatDate(date: string) {
 
                         </div>
 
+                        <span v-else class="text-sm text-slate-400">—</span>
+
                     </td>
 
                     <!-- Lugar -->
@@ -168,7 +170,7 @@ function formatDate(date: string) {
                     <td class="px-6 py-4">
 
                         <span class="text-sm font-medium text-slate-700">
-                            {{ rating.place.name }}
+                            {{ rating.place?.name ?? '—' }}
                         </span>
 
                     </td>

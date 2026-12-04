@@ -76,7 +76,7 @@ let highlightLayer: L.LayerGroup | null = null
 
 // Referencia a los marcadores de Leaflet por id de waypoint,
 // para poder abrir/actualizar popups puntuales sin redibujar todo.
-let markersById: Record<number, L.Marker> = {}
+let markersById: Record<number, L.Marker | L.CircleMarker> = {}
 
 onMounted(async () => {
   await loadCampuses()
@@ -200,11 +200,22 @@ function renderGraph() {
   }
 
   for (const waypoint of waypoints.value) {
-    const marker = L.marker([
+    const latlng: L.LatLngExpression = [
       Number(waypoint.latitude),
       Number(waypoint.longitude),
-    ]).addTo(graphLayer)
+    ]
 
+    const marker = waypoint.name
+      ? L.marker(latlng)
+      : L.circleMarker(latlng, {
+          radius: 5,
+          color: '#6b7280',
+          fillColor: '#9ca3af',
+          fillOpacity: 1,
+          weight: 1.5,
+        })
+
+    marker.addTo(graphLayer)
     marker.bindPopup(buildWaypointPopup(waypoint))
 
     marker.on('click', () => {
@@ -484,10 +495,22 @@ async function deletePath(id: number) {
 
       <div ref="mapContainer" class="w-full h-150 rounded-lg border" />
 
-      <p class="text-xs text-gray-400">
-        {{ waypoints.length }} waypoints · {{ paths.length }} caminos en este campus.
-        Haz clic en el mapa para crear un waypoint; haz clic en dos waypoints seguidos para conectarlos.
-      </p>
+      <div class="flex items-center gap-6 text-xs text-gray-500">
+        <span>{{ waypoints.length }} waypoints · {{ paths.length }} caminos</span>
+        <span class="flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          Lugar (con nombre)
+        </span>
+        <span class="flex items-center gap-1.5">
+          <span class="inline-block h-2.5 w-2.5 rounded-full bg-gray-400 border border-gray-500"></span>
+          Punto de quiebre (sin nombre)
+        </span>
+        <span class="ml-auto">
+          Clic en el mapa para crear; clic en dos waypoints seguidos para conectarlos.
+        </span>
+      </div>
     </div>
   </AppLayout>
 </template>

@@ -15,7 +15,7 @@ class StoreRatingRequest extends FormRequest
     {
         return [
             'user_id' => [
-                'required',
+                'nullable',
                 'exists:users,id',
             ],
 
@@ -41,7 +41,6 @@ class StoreRatingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.required' => 'Debe seleccionar un usuario.',
             'user_id.exists' => 'El usuario seleccionado no existe.',
 
             'place_id.required' => 'Debe seleccionar un lugar.',

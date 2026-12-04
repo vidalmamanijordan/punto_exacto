@@ -149,18 +149,18 @@ function formatDate(date: string) {
                             <div
                                 class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-500">
 
-                                {{ favorite.user.name.charAt(0).toUpperCase() }}
+                                {{ favorite.user ? favorite.user.name.charAt(0).toUpperCase() : '#' }}
 
                             </div>
 
                             <div>
 
                                 <p class="text-sm font-semibold text-slate-700">
-                                    {{ favorite.user.name }}
+                                    {{ favorite.user ? favorite.user.name : 'Dispositivo' }}
                                 </p>
 
                                 <p class="text-xs text-slate-400">
-                                    {{ favorite.user.email }}
+                                    {{ favorite.user ? favorite.user.email : favorite.device_id }}
                                 </p>
 
                             </div>

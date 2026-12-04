@@ -10,16 +10,18 @@ class RatingResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-
             'id' => $this->id,
-            'user' => [
+
+            'user' => $this->user ? [
                 'id' => $this->user->id,
                 'name' => $this->user->name,
-            ],
-            'place' => [
+            ] : null,
+
+            'place' => $this->place ? [
                 'id' => $this->place->id,
                 'name' => $this->place->name,
-            ],
+            ] : null,
+
             'rating' => $this->rating,
             'comment' => $this->comment,
             'created_at' => $this->created_at,

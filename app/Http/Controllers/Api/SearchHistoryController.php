@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateSearchHistoryRequest;
 use App\Http\Resources\SearchHistoryResource;
 use App\Models\SearchHistory;
 use App\Services\SearchHistoryService;
+use Illuminate\Http\Request;
 
 class SearchHistoryController extends Controller
 {
@@ -15,10 +16,13 @@ class SearchHistoryController extends Controller
         protected SearchHistoryService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
         return SearchHistoryResource::collection(
-            $this->service->getAll()
+            $this->service->getAll(
+                deviceId: $request->string('device_id')->toString() ?: null,
+                limit: $request->integer('limit') ?: null,
+            )
         );
     }
 
@@ -50,6 +54,21 @@ class SearchHistoryController extends Controller
         $this->service->delete($searchHistory);
         return response()->json([
             'message' => 'Historial de búsqueda eliminado correctamente.'
+        ]);
+    }
+
+    public function clear(Request $request)
+    {
+        $request->validate([
+            'device_id' => ['required', 'string'],
+        ]);
+
+        $deleted = $this->service->clearByDevice(
+            $request->string('device_id')->toString()
+        );
+
+        return response()->json([
+            'message' => "Se eliminaron {$deleted} registros del historial.",
         ]);
     }
 }

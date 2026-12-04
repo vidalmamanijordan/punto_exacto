@@ -7,6 +7,14 @@ import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+    build: {
+        rolldownOptions: {
+            onwarn(warning, warn) {
+                if (warning.code === 'INVALID_ANNOTATION') return;
+                warn(warning);
+            },
+        },
+    },
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],

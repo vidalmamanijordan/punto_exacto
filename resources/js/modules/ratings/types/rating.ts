@@ -3,8 +3,8 @@ import type { Place } from './place';
 
 export interface Rating {
     id: number;
-    user: User;
-    place: Place;
+    user: User | null;
+    place: Place | null;
     rating: number;
     comment: string | null;
     created_at: string;

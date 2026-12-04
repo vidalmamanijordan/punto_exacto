@@ -148,9 +148,9 @@ onMounted(() => {
         <!-- Confirm -->
 
         <ConfirmDialog :open="showDeleteDialog" title="Eliminar valoración"
-            :message="`¿Deseas eliminar la valoración realizada por '${ratingToDelete?.user.name}'?`"
+            :message="`¿Deseas eliminar la valoración realizada por '${ratingToDelete?.user?.name ?? 'Anónimo'}'?`"
             :loading="deleteLoading" variant="destructive" confirm-label="Eliminar"
-            :confirmation-text="ratingToDelete?.user.name" @close="showDeleteDialog = false" @confirm="deleteRating" />
+            :confirmation-text="ratingToDelete?.user?.name ?? 'Anónimo'" @close="showDeleteDialog = false" @confirm="deleteRating" />
 
     </div>
 
