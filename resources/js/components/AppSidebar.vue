@@ -14,6 +14,7 @@ import {
     Bookmark,
     Clock3,
     Brain,
+    LifeBuoy,
     Map } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -50,60 +51,48 @@ const mainNavItems: NavItem[] = [
         icon: LayoutGrid,
     },
     {
-        title: 'Campus',
-        href: campusIndex(),
-        icon: Building2,
-    },
-    {
-        title: 'Categorías',
-        href: categoriesIndex(),
-        icon: Layers,
-    },
-    {
-        title: 'Lugares',
-        href: placesIndex(),
+        title: 'Ubicaciones',
         icon: MapPinned,
+        items: [
+            { title: 'Campus', href: campusIndex(), icon: Building2 },
+            { title: 'Categorías', href: categoriesIndex(), icon: Layers },
+            { title: 'Lugares', href: placesIndex(), icon: MapPinned },
+            { title: 'Puntos de referencia', href: waypointsIndex(), icon: Map },
+        ],
     },
     {
-        title: 'Preguntas Frecuentes',
-        href: faqsIndex(),
-        icon: CircleHelp,
-    },
-    {
-        title: 'Roles',
-        href: rolesIndex(),
-        icon: Shield,
-    },
-    {
-        title: 'Users',
-        href: usersIndex(),
-        icon: Users,
-    },
-    {
-        title: 'Ratings',
-        href: ratingsIndex(),
-        icon: Star,
-    },
-    {
-        title: 'Favoritos',
-        href: favoritesIndex(),
-        icon: Bookmark,
-    },
-    {
-        title: 'Historial de Búsqueda',
-        href: searchHistoryIndex(),
-        icon: Clock3,
-    },
-    {
-        title: 'Base de conocimiento',
-        href: knowledgeBaseIndex(),
+        title: 'Chatbot',
         icon: Brain,
+        items: [
+            { title: 'Preguntas Frecuentes', href: faqsIndex(), icon: CircleHelp },
+            { title: 'Base de conocimiento', href: knowledgeBaseIndex(), icon: Brain },
+        ],
     },
     {
-        title: 'Puntos de referencia',
-        href: waypointsIndex(),
-        icon: Map,
-    }
+        title: 'Interacción de usuarios',
+        icon: Star,
+        items: [
+            { title: 'Ratings', href: ratingsIndex(), icon: Star },
+            { title: 'Favoritos', href: favoritesIndex(), icon: Bookmark },
+            { title: 'Historial de Búsqueda', href: searchHistoryIndex(), icon: Clock3 },
+        ],
+    },
+    {
+        title: 'Soporte',
+        icon: LifeBuoy,
+        items: [
+            { title: 'Áreas', href: '/support/areas', icon: Building2 },
+            { title: 'Guías', href: '/support/guides', icon: BookOpen },
+        ],
+    },
+    {
+        title: 'Administración',
+        icon: Shield,
+        items: [
+            { title: 'Roles', href: rolesIndex(), icon: Shield },
+            { title: 'Users', href: usersIndex(), icon: Users },
+        ],
+    },
 ];
 
 const footerNavItems: NavItem[] = [

@@ -30,6 +30,8 @@ class DatabaseSeeder extends Seeder
             RatingSeeder::class,
             FavoriteSeeder::class,
             SearchHistorySeeder::class,
+
+            SupportPermissionSeeder::class,
         ]);
     }
 }

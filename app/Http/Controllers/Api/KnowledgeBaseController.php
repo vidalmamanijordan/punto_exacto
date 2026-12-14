@@ -7,7 +7,7 @@ use App\Http\Requests\StoreKnowledgeBaseRequest;
 use App\Http\Requests\UpdateKnowledgeBaseRequest;
 use App\Http\Resources\KnowledgeBaseResource;
 use App\Models\KnowledgeBase;
-use App\services\KnowledgeBaseService;
+use App\Services\KnowledgeBaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 

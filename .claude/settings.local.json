@@ -1,6 +1,16 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(xargs cat:*)",
+      "Bash(xargs -I {} basename {})",
+      "Bash(find \"D:/Projects/Laravel 12.x/puntoexacto-api/app\" -name \"*.php\" -type f -exec wc -l {} +)",
+      "Bash(php artisan:*)",
+      "Bash(find \"D:/Projects/Laravel 12.x/puntoexacto-api/app/Http/Controllers/Api\" -type f -name \"*.php\" -exec wc -l {} +)",
+      "Bash(xargs wc:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
   "enabledMcpjsonServers": [
     "laravel-boost"
-  ],
-  "enableAllProjectMcpServers": true
+  ]
 }
