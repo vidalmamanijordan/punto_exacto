@@ -15,6 +15,7 @@ import {
     Clock3,
     Brain,
     LifeBuoy,
+    UsersRound,
     Map } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -83,6 +84,7 @@ const mainNavItems: NavItem[] = [
         items: [
             { title: 'Áreas', href: '/support/areas', icon: Building2 },
             { title: 'Guías', href: '/support/guides', icon: BookOpen },
+            { title: 'Directorio', href: '/support/directory', icon: UsersRound },
         ],
     },
     {

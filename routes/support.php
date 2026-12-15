@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Mobile\MemberController;
 use App\Http\Controllers\Api\Support\AreaController;
 use App\Http\Controllers\Api\Support\GuideController;
 use App\Http\Controllers\Api\Support\GuideTestController;
+use App\Http\Controllers\Api\Support\DirectoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::name('api.support.')->group(function () {
@@ -58,5 +59,15 @@ Route::name('api.support.')->group(function () {
 
         Route::delete('guides/{guide}', [GuideController::class, 'destroy'])
             ->middleware('permission:guide.delete')->name('guides.destroy');
+
+        // Directorio
+        Route::get('directory', [DirectoryController::class, 'index'])
+            ->middleware('permission:directory.view')->name('directory.index');
+
+        Route::get('directory/imports', [DirectoryController::class, 'imports'])
+            ->middleware('permission:directory.view')->name('directory.imports');
+
+        Route::post('directory/import', [DirectoryController::class, 'import'])
+            ->middleware('permission:directory.import')->name('directory.import');
     });
 });
