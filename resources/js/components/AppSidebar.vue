@@ -16,6 +16,8 @@ import {
     Brain,
     LifeBuoy,
     UsersRound,
+    ListChecks,
+    Inbox,
     Map } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -85,6 +87,8 @@ const mainNavItems: NavItem[] = [
             { title: 'Áreas', href: '/support/areas', icon: Building2 },
             { title: 'Guías', href: '/support/guides', icon: BookOpen },
             { title: 'Directorio', href: '/support/directory', icon: UsersRound },
+            { title: 'Tipos de incidencia', href: '/support/incident-types', icon: ListChecks },
+            { title: 'Bandeja', href: '/support/incidents', icon: Inbox },
         ],
     },
     {

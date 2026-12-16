@@ -15,4 +15,12 @@ Route::prefix('support')->name('support.')->group(function () {
     Route::get('directory', function () {
         return inertia('Support/Directory/Index');
     })->middleware('permission:directory.view')->name('directory.index');
+
+    Route::get('incidents', function () {
+        return inertia('Support/Incidents/Index');
+    })->middleware('permission:incident.view')->name('incidents.index');
+
+    Route::get('incident-types', function () {
+        return inertia('Support/IncidentTypes/Index');
+    })->middleware('permission:incident-type.view')->name('incident-types.index');
 });
