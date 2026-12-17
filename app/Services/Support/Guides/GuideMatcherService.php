@@ -164,11 +164,38 @@ class GuideMatcherService
 
     private function scoreGuide(Guide $guide, string $question, array $questionStems): array
     {
+        // 1. Frases de activación
+        $best = $this->scorePhrases($guide->trigger_phrases ?? [], $question, $questionStems);
+
+        // 2. Título
+        $normalizedTitle = $this->normalize($guide->title);
+
+        if ($normalizedTitle !== '' && $this->containsWords($question, $normalizedTitle)) {
+            $titleScore = 90.0;
+        } else {
+            $titleScore = $this->coverage($this->stems($guide->title), $questionStems) * 65;
+        }
+
+        if ($titleScore > $best['score']) {
+            $best = ['score' => $titleScore, 'by' => 'title', 'phrase' => null];
+        }
+
+        return $best;
+    }
+
+    /**
+     * Mejor puntaje de una lista de frases contra la pregunta ya normalizada.
+     * Lo reutilizan otros motores (por ejemplo, el detector de tipos de incidencia).
+     *
+     * @param  array<int, string>  $phrases
+     * @param  array<int, string>  $questionStems
+     */
+    public function scorePhrases(array $phrases, string $question, array $questionStems): array
+    {
         $best = ['score' => 0.0, 'by' => null, 'phrase' => null];
         $questionCompact = str_replace(' ', '', $question);
 
-        // 1. Frases de activación
-        foreach ($guide->trigger_phrases ?? [] as $phrase) {
+        foreach ($phrases as $phrase) {
             $normalizedPhrase = $this->normalize((string) $phrase);
 
             if ($normalizedPhrase === '') {
@@ -187,7 +214,7 @@ class GuideMatcherService
                 $score = 95.0;
                 $by = 'phrase';
             } else {
-                $score = $this->coverage($this->stems($phrase), $questionStems) * 85;
+                $score = $this->coverage($this->stems((string) $phrase), $questionStems) * 85;
                 $by = 'words';
             }
 
@@ -196,23 +223,10 @@ class GuideMatcherService
             }
         }
 
-        // 2. Título
-        $normalizedTitle = $this->normalize($guide->title);
-
-        if ($normalizedTitle !== '' && $this->containsWords($question, $normalizedTitle)) {
-            $titleScore = 90.0;
-        } else {
-            $titleScore = $this->coverage($this->stems($guide->title), $questionStems) * 65;
-        }
-
-        if ($titleScore > $best['score']) {
-            $best = ['score' => $titleScore, 'by' => 'title', 'phrase' => null];
-        }
-
         return $best;
     }
 
-    private function normalize(string $text): string
+    public function normalize(string $text): string
     {
         $text = Str::ascii(mb_strtolower($text));
         $text = preg_replace('/[^a-z0-9\s]+/', ' ', $text) ?? '';
@@ -223,7 +237,7 @@ class GuideMatcherService
     /**
      * Raíces de las palabras con significado (sin palabras vacías).
      */
-    private function stems(string $text): array
+    public function stems(string $text): array
     {
         $tokens = preg_split('/\s+/', $this->normalize($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $stems = [];

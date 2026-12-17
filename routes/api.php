@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SearchHistoryController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\WaypointController;
+use App\Http\Controllers\Api\Support\ChatController;
 use Illuminate\Support\Facades\Route;
 
 Route::name('api.')->group(function () {
@@ -41,7 +42,7 @@ Route::name('api.')->group(function () {
     Route::patch('knowledge-base/{knowledgeBase}/deactivate', [KnowledgeBaseController::class, 'deactivate'])
         ->name('knowledge-base.deactivate');
     Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');;
-    Route::post('ai/chat', [AiController::class, 'chat'])->name('ai.chat');
+    Route::post('ai/chat', [ChatController::class, 'chat'])->name('ai.chat');
     Route::post('directions', [DirectionsController::class, 'index'])->name('directions.index');
     Route::apiResource('waypoints', WaypointController::class);
     Route::apiResource('paths', PathController::class);
