@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Support\IncidentController;
 use App\Http\Controllers\Api\Support\ChatPhotoController;
 use App\Http\Controllers\Api\Support\ReportController;
 use App\Http\Controllers\Api\Support\UnansweredQuestionController;
+use App\Http\Controllers\Api\Support\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::name('api.support.')->group(function () {
@@ -101,4 +102,12 @@ Route::name('api.support.')->group(function () {
         Route::patch('reports/unanswered', [UnansweredQuestionController::class, 'status'])
             ->middleware('permission:support-report.view');
     });
+
+    // Inicio de sesión con Google (público, con límite de intentos)
+    Route::post('auth/google', [AuthController::class, 'google'])
+        ->middleware('throttle:10,1')
+        ->name('api.auth.google');
+    // Cerrar sesión: revoca el token actual del miembro
+    Route::post('auth/logout', [AuthController::class, 'logout'])
+        ->middleware(['auth:sanctum', 'member', 'throttle:20,1']);
 });
