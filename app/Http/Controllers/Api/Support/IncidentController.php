@@ -11,6 +11,7 @@ use App\Models\Support\Incident;
 use App\Services\Support\Incidents\IncidentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class IncidentController extends Controller
 {
@@ -21,7 +22,7 @@ class IncidentController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'status' => ['nullable', 'in:open,in_progress,resolved,closed,unconfirmed'],
+            'status' => ['nullable', 'in:open,awaiting_user,in_progress,resolved,closed,unconfirmed'],
             'resolved_by' => ['nullable', 'in:ai,staff'],
             'area_id' => ['nullable', 'integer'],
             'mine' => ['nullable', 'boolean'],
@@ -60,6 +61,11 @@ class IncidentController extends Controller
                 ->map(fn($u) => ['id' => $u->id, 'name' => $u->name])
                 ->values(),
         ]);
+    }
+
+    public function photo(Request $request, Incident $incident): Response
+    {
+        return $this->incidentService->photo($incident, $request->user());
     }
 
     public function reply(IncidentReplyRequest $request, Incident $incident): JsonResponse

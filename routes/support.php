@@ -7,6 +7,9 @@ use App\Http\Controllers\Api\Support\GuideTestController;
 use App\Http\Controllers\Api\Support\DirectoryController;
 use App\Http\Controllers\Api\Support\IncidentTypeController;
 use App\Http\Controllers\Api\Support\IncidentController;
+use App\Http\Controllers\Api\Support\ChatPhotoController;
+use App\Http\Controllers\Api\Support\ReportController;
+use App\Http\Controllers\Api\Support\UnansweredQuestionController;
 use Illuminate\Support\Facades\Route;
 
 Route::name('api.support.')->group(function () {
@@ -14,6 +17,8 @@ Route::name('api.support.')->group(function () {
     // APP MÓVIL: cuenta de estudiante/docente con token
     Route::middleware(['auth:sanctum', 'member'])->group(function () {
         Route::get('support/me', [MemberController::class, 'me'])->name('me');
+        Route::post('support/chat/photo', ChatPhotoController::class)
+            ->middleware('throttle:10,1')->name('chat.photo');
     });
 
     // PANEL: personal con sesión (las rutas llegan en las siguientes fases)
@@ -78,11 +83,22 @@ Route::name('api.support.')->group(function () {
             ->middleware('permission:incident.view')->name('incidents.show');
         Route::get('incidents/{incident}/assignees', [IncidentController::class, 'assignees'])
             ->middleware('permission:incident.respond')->name('incidents.assignees');
+        Route::get('incidents/{incident}/photo', [IncidentController::class, 'photo'])
+            ->middleware('permission:incident.respond')->name('incidents.photo');
         Route::post('incidents/{incident}/reply', [IncidentController::class, 'reply'])
             ->middleware('permission:incident.respond')->name('incidents.reply');
         Route::put('incidents/{incident}/assign', [IncidentController::class, 'assign'])
             ->middleware('permission:incident.respond')->name('incidents.assign');
         Route::put('incidents/{incident}/status', [IncidentController::class, 'status'])
             ->middleware('permission:incident.respond')->name('incidents.status');
+
+        Route::get('reports/summary', [ReportController::class, 'summary'])
+            ->middleware('permission:support-report.view');
+        Route::get('reports/breakdown', [ReportController::class, 'breakdown'])
+            ->middleware('permission:support-report.view');
+        Route::get('reports/unanswered', [UnansweredQuestionController::class, 'index'])
+            ->middleware('permission:support-report.view');
+        Route::patch('reports/unanswered', [UnansweredQuestionController::class, 'status'])
+            ->middleware('permission:support-report.view');
     });
 });

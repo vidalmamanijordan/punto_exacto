@@ -9,6 +9,8 @@ use App\Services\Support\Areas\AreaAccessService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Response;
 
 class IncidentService
 {
@@ -89,6 +91,30 @@ class IncidentService
     }
 
     /**
+     * Foto del DNI de la incidencia. Cada consulta queda registrada en la bitácora.
+     */
+    public function photo(Incident $incident, User $user): Response
+    {
+        $this->authorizeArea($user, $incident->area_id);
+
+        $path = $incident->dni_photo_path;
+
+        abort_if(
+            ! $path || ! Storage::disk('local')->exists($path),
+            404,
+            'Esta incidencia no tiene foto de DNI.'
+        );
+
+        // Auditoría: quién la vio y cuándo
+        $this->log($incident, IncidentEvent::TYPE_PHOTO_VIEWED, $user, 'Foto del DNI consultada');
+
+        return Storage::disk('local')->response($path, 'dni', [
+            'Cache-Control' => 'no-store, private',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /**
      * Personal del área de la incidencia, para el selector de responsable.
      */
     public function assignees(Incident $incident, User $user)
@@ -118,7 +144,7 @@ class IncidentService
 
             $this->log($incident, IncidentEvent::TYPE_STAFF_REPLY, $user, $body);
 
-            if ($incident->status === Incident::STATUS_OPEN) {
+            if (in_array($incident->status, [Incident::STATUS_OPEN, Incident::STATUS_AWAITING_USER], true)) {
                 $this->changeTo($incident, Incident::STATUS_IN_PROGRESS, $user);
             }
 
@@ -160,7 +186,10 @@ class IncidentService
         $this->authorizeArea($user, $incident->area_id);
         $this->ensureActive($incident);
 
-        if ($status === Incident::STATUS_IN_PROGRESS && $incident->status !== Incident::STATUS_OPEN) {
+        if (
+            $status === Incident::STATUS_IN_PROGRESS
+            && ! in_array($incident->status, [Incident::STATUS_OPEN, Incident::STATUS_AWAITING_USER], true)
+        ) {
             throw ValidationException::withMessages([
                 'status' => 'La incidencia ya está en curso.',
             ]);

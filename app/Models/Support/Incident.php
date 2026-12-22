@@ -19,6 +19,8 @@ class Incident extends Model
     public const RESOLVED_BY_AI = 'ai';
     public const RESOLVED_BY_STAFF = 'staff';
 
+    public const STATUS_AWAITING_USER = 'awaiting_user';
+
     protected $fillable = [
         'code',
         'incident_type_id',

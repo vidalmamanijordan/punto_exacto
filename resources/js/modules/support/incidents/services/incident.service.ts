@@ -68,4 +68,12 @@ export const incidentService = {
         );
         return response.data;
     },
+
+    async photo(id: number): Promise<Blob> {
+        const response = await axios.get(
+            `/api/support/incidents/${id}/photo`,
+            { responseType: 'blob' }
+        );
+        return response.data;
+    },
 };

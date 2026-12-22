@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
-import { Inbox, Send, X } from '@lucide/vue';
+import { Eye, Inbox, Send, X } from '@lucide/vue';
 import {
     DialogClose,
     DialogContent,
@@ -42,6 +42,40 @@ const assignTo = ref<number | null>(null);
 const closing = ref(false);
 const closeNote = ref('');
 
+const photoUrl = ref<string | null>(null);
+const photoLoading = ref(false);
+
+const releasePhoto = () => {
+    if (photoUrl.value) {
+        URL.revokeObjectURL(photoUrl.value);
+        photoUrl.value = null;
+    }
+};
+
+const showPhoto = async () => {
+    if (!incident.value) {
+        return;
+    }
+
+    try {
+        photoLoading.value = true;
+
+        const blob = await incidentService.photo(incident.value.id);
+        releasePhoto();
+        photoUrl.value = URL.createObjectURL(blob);
+
+        // La consulta queda en el historial: se recarga para mostrarla
+        const detail = await incidentService.get(incident.value.id);
+        incident.value = detail.data;
+    } catch (error) {
+        toast.error('No se pudo abrir la foto', {
+            description: 'Es posible que ya no esté disponible.',
+        });
+    } finally {
+        photoLoading.value = false;
+    }
+};
+
 const isFinal = computed(
     () => !!incident.value && finalStatuses.includes(incident.value.status)
 );
@@ -63,6 +97,8 @@ const eventLabels: Record<string, string> = {
     auto_closed: 'Cierre automático (sin confirmar)',
     closed: 'Incidencia cerrada',
     photo_uploaded: 'Foto de DNI recibida',
+    photo_viewed: 'Foto de DNI consultada',
+    photo_purged: 'Foto de DNI eliminada por retención',
 };
 
 const statusText: Record<string, string> = {
@@ -71,6 +107,7 @@ const statusText: Record<string, string> = {
     resolved: 'Resuelta',
     closed: 'Cerrada',
     unconfirmed: 'Sin confirmar',
+    awaiting_user: 'Esperando confirmación',
 };
 
 const formatDate = (value: string) =>
@@ -114,6 +151,7 @@ const load = async () => {
     try {
         loading.value = true;
         incident.value = null;
+        releasePhoto();
         replyBody.value = '';
         closeNote.value = '';
         closing.value = false;
@@ -230,6 +268,7 @@ const handleClose = () => {
     if (busy.value) {
         return;
     }
+    releasePhoto();
     emit('close');
 };
 </script>
@@ -310,6 +349,30 @@ const handleClose = () => {
                             </div>
                         </div>
 
+                                                <!-- Foto del DNI -->
+                        <div v-if="incident.has_photo" class="rounded-xl border border-amber-100 bg-amber-50/40 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-700">Foto del DNI</p>
+                                    <p class="text-xs text-slate-500">
+                                        Dato sensible. Cada consulta queda registrada en el historial.
+                                    </p>
+                                </div>
+
+                                <Button v-if="!photoUrl" variant="outline" :disabled="photoLoading" class="gap-1.5"
+                                    @click="showPhoto">
+                                    <Eye class="h-4 w-4" />
+                                    {{ photoLoading ? 'Abriendo...' : 'Ver foto del DNI' }}
+                                </Button>
+                                <Button v-else variant="ghost" @click="releasePhoto">
+                                    Ocultar
+                                </Button>
+                            </div>
+
+                            <img v-if="photoUrl" :src="photoUrl" alt="Foto del DNI"
+                                class="mt-3 max-h-96 w-full rounded-lg object-contain" />
+                        </div>
+
                         <!-- Historial -->
                         <div>
                             <h3 class="mb-3 text-sm font-semibold text-slate-700">Historial</h3>
@@ -384,7 +447,7 @@ const handleClose = () => {
                             <!-- Estado -->
                             <div class="space-y-3">
                                 <div v-if="!closing" class="flex flex-wrap justify-end gap-2">
-                                    <Button v-if="incident.status === 'open'" variant="outline" :disabled="busy"
+                                                                        <Button v-if="['open', 'awaiting_user'].includes(incident.status)" variant="outline" :disabled="busy"
                                         @click="markInProgress">
                                         Marcar en curso
                                     </Button>

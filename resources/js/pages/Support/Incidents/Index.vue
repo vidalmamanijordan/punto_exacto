@@ -122,6 +122,7 @@ onMounted(() => {
             <select v-model="filters.status" :class="selectClass">
                 <option value="">Todos los estados</option>
                 <option value="open">Abiertas</option>
+                <option value="awaiting_user">Esperando confirmación</option>
                 <option value="in_progress">En curso</option>
                 <option value="resolved">Resueltas</option>
                 <option value="closed">Cerradas</option>

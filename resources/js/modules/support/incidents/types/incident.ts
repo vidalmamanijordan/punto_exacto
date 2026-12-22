@@ -1,5 +1,6 @@
 export type IncidentStatus =
     | 'open'
+    | 'awaiting_user'
     | 'in_progress'
     | 'resolved'
     | 'closed'
@@ -60,6 +61,7 @@ export interface Assignee {
 
 export const statusLabels: Record<string, string> = {
     open: 'Abierta',
+    awaiting_user: 'Esperando confirmación',
     in_progress: 'En curso',
     resolved: 'Resuelta',
     closed: 'Cerrada',

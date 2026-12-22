@@ -11,8 +11,10 @@ use App\Models\Member;
 class ChatOrchestrator
 {
     public function __construct(
+        protected ChatSessionService $sessions,
         protected SupportChatHandler $support,
-        protected SearchChatHandler $search
+        protected SearchChatHandler $search,
+        protected UnansweredQuestionRecorder $unanswered
     ) {}
 
     public function handle(
@@ -22,12 +24,19 @@ class ChatOrchestrator
         ?string $deviceId,
         ?Member $member
     ): array {
-        $supportResponse = $this->support->handle($message, $deviceId, $member);
+        $session = $this->sessions->resolve($sessionId, $deviceId, $member);
+
+        $supportResponse = $this->support->handle($message, $session, $deviceId, $member);
 
         if ($supportResponse !== null) {
             return $supportResponse;
         }
 
-        return $this->search->handle($message, $campusId);
+        $response = $this->search->handle($message, $campusId);
+
+        // Si la búsqueda no encontró nada, se guarda para que las oficinas lo vean.
+        $this->unanswered->record($message, $campusId, $deviceId, $member, $response);
+
+        return $response;
     }
 }

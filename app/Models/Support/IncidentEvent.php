@@ -22,6 +22,8 @@ class IncidentEvent extends Model
     public const TYPE_AUTO_CLOSED = 'auto_closed';
     public const TYPE_CLOSED = 'closed';
     public const TYPE_PHOTO_UPLOADED = 'photo_uploaded';
+    public const TYPE_PHOTO_VIEWED = 'photo_viewed';
+    public const TYPE_PHOTO_PURGED = 'photo_purged';
 
     protected $fillable = [
         'incident_id',

@@ -18,6 +18,7 @@ import {
     UsersRound,
     ListChecks,
     Inbox,
+    ChartColumn,
     Map } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -89,6 +90,7 @@ const mainNavItems: NavItem[] = [
             { title: 'Directorio', href: '/support/directory', icon: UsersRound },
             { title: 'Tipos de incidencia', href: '/support/incident-types', icon: ListChecks },
             { title: 'Bandeja', href: '/support/incidents', icon: Inbox },
+            { title: 'Reportes', href: '/support/reports', icon: ChartColumn },
         ],
     },
     {

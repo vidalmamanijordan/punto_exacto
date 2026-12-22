@@ -23,4 +23,8 @@ Route::prefix('support')->name('support.')->group(function () {
     Route::get('incident-types', function () {
         return inertia('Support/IncidentTypes/Index');
     })->middleware('permission:incident-type.view')->name('incident-types.index');
+
+    Route::get('reports', function () {
+        return inertia('Support/Reports/Index');
+    })->middleware('permission:support-report.view')->name('reports.index');
 });
